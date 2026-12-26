@@ -15,6 +15,7 @@
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
 import { getItems } from './api';
+import { AddForm } from './components/AddForm';
 import { EquipmentList } from './components/EquipmentList';
 import { listAvailable } from './domain/borrowRules';
 import { useQuery } from '@tanstack/react-query';
@@ -34,6 +35,7 @@ export default function App() {
         <p role="alert">{query.error.message}</p>
       ) : (
         <>
+          <AddForm />
           <p>
             มีอุปกรณ์ {query.data.length} รายการ · ว่าง {listAvailable(query.data).length}
           </p>
