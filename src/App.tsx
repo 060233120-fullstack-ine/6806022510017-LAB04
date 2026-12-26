@@ -14,48 +14,30 @@
 //
 // CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
-import { useEffect, useState } from 'react';
 import { getItems } from './api';
-import type { Equipment } from './types';
 import { EquipmentList } from './components/EquipmentList';
 import { listAvailable } from './domain/borrowRules';
-
+import { useQuery } from '@tanstack/react-query';
 
 export default function App() {
-  const [items, setItems] = useState<Equipment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    async function loading(): Promise<void> {
-      try {
-        const items = await getItems();
-        setItems(items);
-      } catch (err) {
-        if (err instanceof Error) {
-          setError(err.message);
-        }
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loading();
-  }, []);
+  const query = useQuery({
+    queryKey: ['items'],
+    queryFn: getItems,
+  });
 
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
-      {loading ? (
+      {query.isPending ? (
         <p>กำลังโหลด...</p>
-      ) : error !== "" ? (
-        <p role="alert">{error}</p>
+      ) : query.isError ? (
+        <p role="alert">{query.error.message}</p>
       ) : (
         <>
           <p>
-            มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
+            มีอุปกรณ์ {query.data.length} รายการ · ว่าง {listAvailable(query.data).length}
           </p>
-          <EquipmentList items={items} />
+          <EquipmentList items={query.data} />
         </>
       )}
     </main>
